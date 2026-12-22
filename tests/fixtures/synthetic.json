@@ -1,0 +1,26 @@
+[
+  {"video":"practice_100_200","fps":25,"near_name":"A","far_name":"B","near_point":0,"events":[
+    {"frame":65,"label":"near_ad_stroke_fh_gs_DL_approach_winner","outcome":"winner"},
+    {"frame":5,"label":"near_ad_serve_-_-_B_-_in","outcome":"in"},
+    {"frame":30,"label":"far_ad_return_bh_gs_CC_-_in","outcome":"in"}
+  ]},
+  {"video":"practice_210_260","fps":25,"near_name":"A","far_name":"B","events":[
+    {"frame":7,"label":"near_deuce_serve_-_-_W_-_fault","outcome":"fault"}
+  ]},
+  {"video":"practice_400_500","fps":25,"near_name":"B","far_name":"A","events":[
+    {"frame":6,"label":"far_ad_serve_-_-_B_-_in"},
+    {"frame":29,"label":"near_ad_return_bh_slice_CC_-_in"},
+    {"frame":60,"label":"far_deuce_stroke_bh_gs_CC_-_forced-err"}
+  ]},
+  {"video":"practice_500_600","fps":25,"near_name":"B","far_name":"A","events":[
+    {"frame":3,"label":"far_ad_serve_-_-_B_-_in"},
+    {"frame":22,"label":"near_ad_return_bh_gs_CC_-_in"},
+    {"frame":44,"label":"far_deuce_stroke_xx_gs_DM_-_in"}
+  ]},
+  {"video":"practice_600_700","fps":25,"events":[
+    {"frame":12,"label":"near_ad_serve_-_-_B_-_winner"}
+  ]},
+  {"video":"practice_700_800","fps":25,"events":[
+    {"frame":12,"label":"near_ad_serve_-_-_B_-_in"}
+  ]}
+]
