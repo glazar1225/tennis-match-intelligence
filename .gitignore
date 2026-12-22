@@ -221,3 +221,26 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Private match data and generated outputs
+/data/
+/outputs/
+/models/
+/runs/
+/annotations/
+/footage/
+*.mp4
+*.mov
+*.m4v
+*.avi
+*.mkv
+*.webm
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+*.db
+*.sqlite*
+.env
+.DS_Store
