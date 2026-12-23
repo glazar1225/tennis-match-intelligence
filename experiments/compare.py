@@ -99,6 +99,8 @@ def render(video, out, info, methods, reference, seconds, exclude=None):
     )
     mask = exclusion_mask(exclude, (width, height))
     titles = {
+        "travel": "Previous  /  Travel",
+        "impact": "New  /  Flight paths",
         "color": "Color + motion",
         "original": "TrackNet  /  Full frame",
         "tracknet": "TrackNet  /  Masked" if mask is not None else "TrackNet",

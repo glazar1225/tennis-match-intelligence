@@ -283,5 +283,7 @@ secrets/
 *.npz
 *.npy
 !tests/fixtures/synthetic.json
+!tests/fixtures/points.csv
+!tests/fixtures/score_signals.csv
 
 .venv-vision/

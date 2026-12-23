@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shot review · Tennis Match Intelligence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#17312f;background:#f2f5f2;font:15px/1.5 system-ui,sans-serif}
+header,main,footer{max-width:1220px;margin:auto;padding:0 28px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px auto 15px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,3.2vw,36px);letter-spacing:-.045em}h2{font-size:19px;letter-spacing:-.02em}
+small,label{font-size:12px;font-weight:600;color:#476359}a,button,select{font:inherit;border:1px solid #bbccc4;background:white;color:inherit;border-radius:7px;padding:7px 12px;text-decoration:none;cursor:pointer}
+a:hover,button:hover,select:hover{background:#edf7f2}select{font-size:14px;max-width:100%;display:block;padding:7px}
+.filters,.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.filters{margin-bottom:16px}.filters span{margin-left:auto;font-weight:600;font-size:14px}
+.panels{display:grid;grid-template-columns:minmax(260px,33%) 1fr;gap:16px;align-items:start}
+section{background:white;border:1px solid #dce6e0;border-radius:15px;padding:16px;min-width:0}
+.court{background:#123e3a;color:white}.court label,.court p{color:#dcf0e7}
+.heading{display:flex;justify-content:space-between;align-items:center}
+#map{display:block;width:100%;height:min(62vh,620px);margin:8px auto}
+.dot{cursor:pointer;stroke:#123e3a;stroke-width:.04}.dot:hover,.dot:focus{stroke:white;stroke-width:.13}
+.legend{display:flex;justify-content:space-around;gap:7px;flex-wrap:wrap;font-size:13px}.legend b{font-size:19px}
+.court p{font-size:13px;margin-top:9px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#152b2b;border-radius:8px}
+#stage{position:relative;margin:12px 0}#overlay{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+.controls{font-size:14px}.primary{background:#11644d;color:white;border-color:#11644d}.primary:hover{background:#0c4637}
+#context{font-size:14px;margin:12px 0 0;min-height:42px}#file{color:#57726c;overflow-wrap:anywhere;font-size:13px}
+#rows{margin-top:16px;overflow:auto;max-height:310px;padding:0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+td,th{padding:8px 12px;text-align:left}th{position:sticky;top:0;background:#e3ede7}tr{border-bottom:1px solid #edf1ef}
+tbody tr:hover{cursor:pointer;background:#f0f8f3}tr.active{background:#d6f4e3}
+td button{padding:2px 7px;font-variant-numeric:tabular-nums}footer{margin:16px auto 36px;color:#4a655f;font-size:13px}
+@media(max-width:750px){.panels{display:flex;flex-direction:column-reverse}.panels section{width:100%}header,main,footer{padding:0 12px}.filters span{width:100%}#map{height:480px}header{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header><div><small>TENNIS MATCH INTELLIGENCE &nbsp; / &nbsp; LOCAL REVIEW</small><h1>Shot placement</h1></div><a href="placements.csv" download>Download all shots ↓</a></header>
+<main>
+<div class="filters">
+<label>Recording<select id="clip"></select></label>
+<label>Hitter<select id="end"></select></label>
+<label>Type<select id="kind"></select></label>
+<label>Landing<select id="call"></select></label>
+<label>Map<select id="layer"><option value="landing">Landings</option><option value="player">Hitter positions</option></select></label>
+<span id="count"></span>
+</div>
+<div class="panels">
+<section class="court">
+<div class="heading"><h2 id="mapTitle">Landing map</h2><label><input type="checkbox" id="density"> Density</label></div>
+<svg id="map" viewBox="-7.5 -18 15 36" aria-label="Estimated court positions in metres">
+<rect x="-5.485" y="-11.885" width="10.97" height="23.77" fill="#266e69"/>
+<g stroke="#cfefe6" stroke-width=".06" fill="none"><rect x="-5.485" y="-11.885" width="10.97" height="23.77"/><rect x="-4.115" y="-11.885" width="8.23" height="23.77"/>
+<path d="M-4.115 -6.4H4.115M-4.115 6.4H4.115M0 -6.4V6.4 M-6 0H6" /></g>
+<g text-anchor="middle" fill="#deeee6" font-size=".54"><text y="-17.25">FAR END</text><text y="17.65">NEAR END</text></g>
+<g id="marks"></g></svg>
+<div class="legend"><span><b style="color:#d6f255">●</b> In</span><span><b style="color:#ff947d">●</b> Out</span><span><b style="color:#fcd46c">●</b> Review</span><span><b style="color:#c9d2e0">●</b> Unknown</span></div>
+<p id="note">Choose a dot to review the shot. Near and far refer to camera ends.</p>
+</section>
+<section>
+<div class="heading"><h2 id="heading"></h2><small>UNVERIFIED</small></div><div id="file"></div>
+<div id="stage"><video id="media" controls playsinline preload="metadata" muted></video><svg id="overlay" aria-hidden="true"></svg></div>
+<div class="controls"><button class="primary" id="watch">▶ Play shot</button><button id="freeze">Show landing</button><button id="prev">← Previous</button><button id="next">Next →</button></div>
+<p id="context"></p>
+</section></div>
+<section id="rows"><table><thead><tr><th>Clip</th><th>Time</th><th>End</th><th>Role</th><th>Stroke</th><th>Serve court</th><th>Attempt</th><th>Serve target</th><th>Direction</th><th>Depth</th><th>Landing</th></tr></thead><tbody id="table"></tbody></table></section>
+</main>
+<footer>Local development footage. Positions use the net center as origin. The direction uses the hitter’s stance as an approximation. A middle serve describes a landing zone. All attempts, types and line calls require review. No score changes are made here.</footer>
+<script>
+const data=/*SHOTS*/[];
+const $=id=>document.getElementById(id),video=$('media'), palette={in:'#d6f255',out:'#ff947d',review:'#fcd46c',unknown:'#c9d2e0'};
+let selected, filtered, stop=Infinity;
+const label=x=>(x||'—').replaceAll('_',' ');
+function svg(parent,tag,attrs){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));parent.append(el);return el;
+}
+function drawMap(){
+ const marks=$('marks');marks.replaceChildren();
+ const layer=$('layer').value;
+ $('mapTitle').textContent=layer==='player'?'Hitter positions':'Landing map';
+ const xKey=layer+'_x_m',yKey=layer+'_y_m';
+ const located=filtered.filter(r=>r[xKey]!=='' && Math.abs(+r[yKey])<17 && Math.abs(+r[xKey])<7);
+ $('count').textContent=filtered.length+' shots · '+located.length+' mapped';
+ const density=$('density').checked;
+ $('note').textContent=density?'Counts per 1 m square. The brightest square has the most.':'Choose a dot to review the shot. Color shows the landing estimate. Near and far refer to camera ends.';
+ if(density){
+  const bins=new Map();
+  for(const r of located){
+   const k=[Math.floor(+r[xKey]),Math.floor(+r[yKey])].join(',');
+   bins.set(k,(bins.get(k)||0)+1);
+  }
+  const max=Math.max(1,...bins.values());
+  for(const [k,n] of bins){
+   const [x,y]=k.split(',').map(Number);
+   svg(marks,'rect',{x,y,width:1,height:1,fill:'#e9fd59',opacity:.23+.7*n/max});
+   svg(marks,'text',{x:x+.5,y:y+.68,'font-size':'.52','font-weight':650,fill:'#0c2e2e','text-anchor':'middle'}).textContent=n;
+  }
+ }
+ for(const r of located){
+  const x=+r[xKey],y=+r[yKey];
+  if(r===selected)svg(marks,'circle',{cx:x,cy:y,r:.41,stroke:'white','stroke-width':.10,fill:'none'});
+  if(density)continue;
+  const info=r.video+' · '+Number(r.seconds).toFixed(2)+' s · '+r.landing_hint;
+  const dot=svg(marks,'circle',{cx:x,cy:y,r:.205,fill:palette[r.landing_hint],class:'dot',tabindex:0,role:'button','aria-label':info});
+  svg(dot,'title',{}).textContent=info;
+  dot.onclick=()=>select(r);
+  dot.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(r)}};
+ }
+}
+function overlay(){
+ const node=$('overlay'), r=selected;
+ node.replaceChildren();
+ if(!r||!r.matrix||!video.paused||Math.abs(video.currentTime-Number(r.bounce_seconds||r.seconds))>1.5/r.fps)return;
+ node.setAttribute('viewBox','0 0 '+r.width+' '+r.height);
+ function pixel(x,y){const a=r.matrix.map(row=>x*row[0]+y*row[1]+row[2]);return [a[0]/a[2],a[1]/a[2]]}
+ const line=(x,y,u,v)=>{const [x1,y1]=pixel(x,y),[x2,y2]=pixel(u,v);svg(node,'line',{x1,y1,x2,y2,stroke:'#65e7d4','stroke-width':3,opacity:.85})};
+ for(const s of [-1,1]){
+  for(const x of [5.485,4.115])line(s*x,-11.885,s*x,11.885);
+  line(-5.485,11.885*s,5.485,11.885*s);line(-4.115,6.4*s,4.115,6.4*s);
+ }
+ line(0,-6.4,0,6.4);
+ if(r.bounce_frame)svg(node,'circle',{cx:r.bounce_x_px,cy:r.bounce_y_px,r:19,stroke:palette[r.landing_hint],'stroke-width':5,fill:'none'});
+}
+function cue(play){
+ const r=selected;
+ if(!r)return;
+ video.pause();stop=play?Number(r.bounce_seconds||r.seconds)+(r.bounce_frame ? .5 : 1.65):Infinity;
+ const time=play?Math.max(0,+r.seconds-.65):Number(r.bounce_seconds||r.seconds);
+ const seek=()=>{video.currentTime=time;if(play)video.play().catch(()=>{});else overlay()};
+ video.onloadedmetadata=null;
+ if(video.getAttribute('src')!==r.url)video.src=r.url;
+ if(video.readyState>=1)seek();else video.onloadedmetadata=seek;
+}
+video.onseeked=video.onpause=video.onplay=overlay;
+video.ontimeupdate=()=>{if(video.currentTime>=stop){video.pause();stop=Infinity}};
+function select(r){
+ selected=r;drawMap();
+ document.querySelectorAll('#table tr').forEach((tr,i)=>tr.classList.toggle('active',filtered[i]===r));
+ for(const id of ['watch','freeze','prev','next'])$(id).disabled=!r;
+ if(!r){video.pause();video.onloadedmetadata=null;video.removeAttribute('src');video.load();$('overlay').replaceChildren();$('heading').textContent='No matching shots';$('file').textContent=$('context').textContent='';return}
+ $('heading').textContent=label(r.placement_type)+' · '+r.end+' end · '+Number(r.seconds).toFixed(2)+' s';
+ $('file').textContent=r.video+' · frame '+r.frame;
+ $('freeze').textContent=r.bounce_frame?'Show landing':'Show contact';
+ const loc=r.landing_x_m!==''?' · ('+r.landing_x_m+', '+r.landing_y_m+') m · line buffer '+r.line_margin_m+' m':'';
+ const attempt=r.position_attempt && r.position_attempt!=='unknown'?' · possible serve '+r.position_attempt:'';
+ const movement=r.serve_transition && r.serve_transition!=='unknown'?' · '+label(r.serve_transition):'';
+ const net=r.outcome_hint?' · possible '+r.outcome_hint+(r.winner_end_hint?' · possible winner at '+r.winner_end_hint+' end':''):'';
+ $('context').textContent=label(r.placement_reason)+loc+attempt+movement+net;
+ cue(false);
+}
+const filters=[['clip','video','All recordings'],['end','end','Both ends'],['kind','placement_type','All types'],['call','landing_hint','All calls']];
+function refresh(){
+ filtered=data.filter(r=>filters.every(([id,k])=>!$(id).value||$(id).value===r[k]));
+ $('table').replaceChildren();
+ for(const r of filtered){
+  const tr=$('table').insertRow();
+  tr.insertCell().textContent=r.video;
+  const button=document.createElement('button');button.textContent=(+r.seconds).toFixed(2)+' s';tr.insertCell().append(button);
+  tr.onclick=()=>select(r);
+  for(const key of ['end','role_hint','suggested_side','serve_court_hint','position_attempt','serve_target_hint','direction_hint','depth_hint','landing_hint'])tr.insertCell().textContent=label(r[key]);
+ }
+ select(filtered[0]);
+}
+for(const [id,k,all] of filters){
+ $(id).add(new Option(all,''));for(const v of new Set(data.map(r=>r[k])))$(id).add(new Option(v,v));
+ $(id).onchange=refresh;
+}
+$('watch').onclick=()=>cue(true);$('freeze').onclick=()=>cue(false);$('density').onchange=drawMap;
+$('layer').onchange=drawMap;
+$('prev').onclick=()=>select(filtered[(filtered.indexOf(selected)+filtered.length-1)%filtered.length]);
+$('next').onclick=()=>select(filtered[(filtered.indexOf(selected)+1)%filtered.length]);
+refresh();
+</script>
+</body>
+</html>
